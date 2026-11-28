@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finale · E-Invoicing Game Arena</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--navy:#002285;--blue:#1430FF;--coral:#FF6B4A;--tint:#EEF1FF;--ink:#1A1F36;--quiet:#5B6178;--good:#1F8A4C;--bad:#C0392B;--k0:#E21B3C;--k1:#1368CE;--k2:#D89E00;--k3:#26890C}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Inter,Arial,sans-serif;color:var(--ink);background:#f4f6fb;min-height:100vh}
+header{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:18px;background:#fff;color:var(--navy);padding:4px 10px;border-radius:8px}.brand span{color:var(--blue)}
+.me{margin-left:auto;font-weight:700;font-size:14px;text-align:right}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+h2{color:var(--navy);margin:0 0 8px;font-size:22px}h3{color:var(--navy);margin:14px 0 6px;font-size:16px}
+.sub{color:var(--quiet);font-size:14px;margin:0 0 10px}
+button{font-family:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;font-size:16px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--blue);color:#fff}.ghost{background:var(--tint);color:var(--navy)}.coral{background:var(--coral);color:#fff}
+input,select,textarea{font-family:inherit;font-size:16px;padding:11px;border:1px solid #d5daea;border-radius:10px;width:100%}
+.field{margin-bottom:12px}
+.q{font-size:20px;font-weight:800;color:var(--navy);line-height:1.35;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{color:#fff;padding:18px 14px;border-radius:12px;font-size:16px;text-align:left;min-height:76px}
+.c0{background:var(--k0)}.c1{background:var(--k1)}.c2{background:var(--k2)}.c3{background:var(--k3)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--navy);font-size:12px;font-weight:700}
+.timer{font-size:26px;font-weight:800;color:var(--coral);font-variant-numeric:tabular-nums;margin-left:auto}
+.center{text-align:center}.big{font-size:48px;font-weight:900}
+.gridrow,.frow{border:1px solid #e3e6ef;border-radius:10px;padding:10px;margin-bottom:8px}
+.gridrow b,.frow b{display:block;margin-bottom:6px;color:var(--navy)}
+.gridrow select{margin-bottom:6px}
+.line{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;cursor:pointer}
+.code{font-family:Consolas,monospace;font-size:13px;background:#0f1636;color:#e6ebff;padding:8px 10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;flex:1}
+.line input{width:22px;height:22px;margin-top:6px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--navy);color:#fff;text-align:left;padding:6px 8px}td{border-bottom:1px solid #e3e6ef;padding:6px 8px;vertical-align:top}
+.erp td:last-child{font-family:Consolas,monospace;font-weight:700}
+.note{background:#fff7e8;border-left:4px solid #B7791F;padding:9px 11px;border-radius:8px;font-size:13px;margin:8px 0}
+.lock{background:var(--tint);border-radius:14px;padding:22px;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;max-width:90%;z-index:9}
+.toast.good{background:var(--good)}.hidden{display:none}
+/* review */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.sum div{background:var(--tint);border-radius:12px;padding:12px}.sum b{display:block;font-size:26px;color:var(--navy)}
+.rv{border:1px solid #e3e6ef;border-left:6px solid var(--good);border-radius:12px;padding:12px;margin-bottom:10px}.rv.bad{border-left-color:var(--bad)}.rv.na{border-left-color:#aab}
+.rv .hd{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--quiet);text-transform:uppercase}
+.rv .qq{font-weight:700;color:var(--navy);margin:6px 0}
+.yours{color:var(--bad)}.yours.ok{color:var(--good)}
+.why{background:#e9f6ee;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+.rt td{font-size:13px}.rt .x{color:var(--bad);font-weight:700}.rt .v{color:var(--good);font-weight:700}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button{padding:8px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="brand">E-Invoicing<span> Game Arena</span></div><div class="me" id="me"></div></header>
+<main id="app"></main>
+<div class="toast hidden" id="toast"></div>
+<script>
+const ICE=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},
+  {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}];
+const QS=new URLSearchParams(location.search);
+const LOCAL=QS.has("local");
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L=i=>String.fromCharCode(65+i);
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function st(k,v){try{if(v===undefined)return localStorage.getItem(k)||sessionStorage.getItem(k);localStorage.setItem(k,v);sessionStorage.setItem(k,v)}catch(_){return null}}
+let pid=st("cgx-finale-pid");if(!pid){pid="f"+Math.random().toString(36).slice(2)+Date.now().toString(36);st("cgx-finale-pid",pid)}
+let ST=null, link=null, deadline=null, viewKey="", myName=st("cgx-finale-name")||"", myPin=QS.get("pin")||st("cgx-finale-pin")||"";
+let retry=0, joined=false, rvFilter="all";
+
+function connect(pin,name){
+  const onData=d=>{if(!d)return;if(d.t==="state"){ST=d;deadline=d.endsIn!=null?Date.now()+d.endsIn:null;joined=true;retry=0;render()}
+    else if(d.t==="toast")toast(d.msg,d.good);else if(d.t==="ended"){ST=null;joined=false;link=null;app(`<div class="card center"><h2>The Finale session has ended</h2><p class="sub">Thanks for playing!</p></div>`)}};
+  const hello=()=>link.send({t:"hello",pid,name});
+  if(LOCAL){const cid="c"+Math.random().toString(36).slice(2);const bc=new BroadcastChannel("cogni-"+pin);
+    bc.onmessage=e=>{const d=e.data;if(d&&d.to===cid)onData(d.data)};
+    link={send:data=>bc.postMessage({to:"host",from:cid,data})};
+    window.addEventListener("beforeunload",()=>bc.postMessage({to:"host",from:cid,type:"bye"}));
+    hello();setTimeout(()=>{if(!joined)fail("No game found with that PIN.")},3000);return}
+  if(typeof Peer==="undefined"){fail("The game connection didn't load. Check your internet and reload the page.");return}
+  const peer=new Peer({config:{iceServers:ICE}});let conn=null;
+  if(!joined)setTimeout(()=>{if(!joined&&link&&link._peer===peer){try{peer.destroy()}catch(_){}fail("Couldn't reach game "+pin+". Check the PIN on the screen. If it's right, your network may be blocking the game. Try mobile data.")}},12000);
+  link={_peer:peer,send:d=>{if(conn&&conn.open){try{conn.send(d)}catch(_){}}}};
+  peer.on("open",()=>{conn=peer.connect("cogni-arena-"+pin,{reliable:true});
+    conn.on("open",hello);conn.on("data",onData);
+    conn.on("close",()=>{if(!joined)return;reconnect(pin,name,peer)});conn.on("error",()=>{})});
+  peer.on("error",e=>{if(e.type==="peer-unavailable"){if(joined)reconnect(pin,name,peer);else fail("No game found with that PIN. Check the number on the screen.")}
+    else if(e.type==="network"||e.type==="server-error"||e.type==="socket-error")reconnect(pin,name,peer);
+    else fail("Connection problem ("+e.type+"). Try reloading the page.")});
+}
+function reconnect(pin,name,peer){if(retry>12){fail("Lost the connection. Enter the same PIN and the SAME name to rejoin: your answers are kept.");return}
+  retry++;banner("Reconnecting…");try{peer&&peer.destroy()}catch(_){}setTimeout(()=>connect(pin,name),Math.min(8000,1500*retry))}
+function fail(msg){joined=false;link=null;renderJoin(msg)}
+function banner(t){$("#me").textContent=t}
+function toast(msg,good){const t=$("#toast");t.textContent=msg;t.className="toast"+(good?" good":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className="toast hidden",3500)}
+function app(h){$("#app").innerHTML=h}
+function send(m){if(link)link.send(m)}
+
+function renderJoin(err){
+  viewKey="";
+  app(`<div class="card"><h2>Join the Finale</h2><p class="sub">Enter the PIN shown on the presenter screen and your name. If you drop out, rejoin with the <b>same name</b> and your answers are kept.</p>
+  <div class="field"><input id="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" value="${esc(myPin)}"></div>
+  <div class="field"><input id="nm" maxlength="24" placeholder="Your name" value="${esc(myName)}"></div>
+  <button class="primary" id="join" style="width:100%">Enter</button>
+  <p class="sub" style="color:var(--bad);margin-top:10px">${esc(err||"")}</p></div>`);
+  const go=()=>{const p=$("#pin").value.replace(/\D/g,""),n=$("#nm").value.trim();if(p.length!==6){$("#pin").focus();return}if(!n){$("#nm").focus();return}
+    myPin=p;myName=n;st("cgx-finale-pin",p);st("cgx-finale-name",n);app(`<div class="card center"><h2>Joining…</h2><p class="sub">Connecting to game ${esc(p)}</p></div>`);connect(p,n)};
+  $("#join").onclick=go;$("#nm").onkeydown=e=>{if(e.key==="Enter")go()};
+  (myPin?$("#nm"):$("#pin")).focus();
+}
+
+function headerInfo(){if(!ST)return;const m=ST.me;banner(ST.revealed?`${m.name} · ${m.score} pts${m.rank?" · #"+m.rank:""}`:`${m.name} · ${m.nAns||0} answers saved`)}
+function keyOf(){const s=ST,r=s.round||{};return [s.phase,s.revealed?1:0,s.game?.id,s.ri,s.rk,r.k,s.answered?1:0,(s.done||[]).length,s.revealed?rvFilter:""].join("|")}
+function erpHTML(r){let h="";if(r.erp)h+=`<table class="erp" style="margin-bottom:8px"><tr><th colspan="2">ERP record</th></tr>${r.erp.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table>`;
+  if(r.note)h+=`<div class="note">${esc(r.note)}</div>`;return h}
+
+function render(){
+  if(!ST)return;headerInfo();
+  const k=keyOf();
+  if(k===viewKey){live();return}
+  viewKey=k;const s=ST,r=s.round;
+  if(s.revealed){renderReview();return}
+  if(!s.game||s.phase==="lobby"){app(`<div class="card center"><h2>You're in, ${esc(s.me.name)}!</h2><p class="sub">See your name on the screen? The host will start the next round soon.</p>
+    <span class="pill">${(s.done||[]).length} of ${s.total||8} rounds done</span><p class="sub" style="margin-top:12px">Your answers are saved as you go. All answers and scores are revealed at the end.</p></div>`);return}
+  if(s.phase==="gamelobby"){app(`<div class="card"><span class="pill">${esc(s.game.mod)} · ${esc(s.game.id)}</span><h2 style="margin-top:8px">${esc(s.game.name)}</h2><p>${esc(s.game.intro)}</p><p class="sub">Get ready…</p></div>`);return}
+  if(s.phase==="final"){app(`<div class="card center"><h2>✔ ${esc(s.game.name)} complete</h2><p class="sub">Your answers are saved. Answers and scores are revealed after Round 8.</p></div>`);return}
+  if(!r){app(`<div class="card center"><p class="sub">Waiting for the host…</p></div>`);return}
+  const top=`<div class="row"><span class="pill">${esc(s.game.name)} · ${s.ri+1}/${s.rn}</span><span class="timer" id="tl"></span></div>`;
+  if(s.phase==="info"){app(`<div class="card">${top}<div class="q">${esc(r.q)}</div><p>${esc(r.body)}</p><p class="sub">Listen to the host.</p></div>`);return}
+  if(s.phase==="hold"){app(`<div class="card">${top}<div class="lock"><div class="big">🔒</div><h2>${s.answered?"Answer saved":"No answer recorded"}</h2><p class="sub">${s.answered?"Your answer is locked in.":"Time ran out for this one."} Correct answers are revealed at the end of the Finale.</p></div></div>`);return}
+  if(s.answered){app(`<div class="card center">${top}<h2>Answer locked in ✔</h2><p class="sub">Waiting for the others…</p></div>`);live();return}
+  let h=`<div class="card">${top}<div class="q">${esc(r.q)}</div>${erpHTML(r)}`;
+  if(r.np)h+=`<p class="sub">No points for this one.</p>`;
+  if(r.k==="mcq")h+=`<div class="opts">${r.opts.map((o,i)=>`<button class="opt c${i%4}" data-o="${i}">${L(i)}. ${esc(o)}</button>`).join("")}</div>`;
+  if(r.k==="exact")h+=`<div class="field"><input id="tx" placeholder="Type the exact value" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="primary" id="sub" style="width:100%">Submit</button>`;
+  if(r.k==="grid")h+=r.rows.map((lab,i)=>`<div class="gridrow"><b>${esc(lab)}</b>${r.cols.map((c,j)=>`<select data-gi="${i}" data-gj="${j}"><option value="">${esc(c.name)}…</option>${c.opts.map((o,k)=>`<option value="${k}">${esc(o)}</option>`).join("")}</select>`).join("")}</div>`).join("")+`<button class="primary" id="sub" style="width:100%">Submit all</button><p class="sub" id="gmsg"></p>`;
+  if(r.k==="form")h+=r.fields.map((f,i)=>`<div class="frow"><b>${esc(f.l)}</b>${f.o?`<select data-fi="${i}"><option value="">Choose…</option>${f.o.map((o,k)=>`<option value="${k}">${esc(o)}</option>`).join("")}</select>`:`<input data-fi="${i}" placeholder="Type the value" autocomplete="off" autocapitalize="off" spellcheck="false">`}</div>`).join("")+`<button class="primary" id="sub" style="width:100%">Submit all fields</button><p class="sub" id="gmsg"></p>`;
+  if(r.k==="lines")h+=r.lines.map((l,i)=>`<label class="line"><input type="checkbox" data-li="${i}"><span class="code">${i+1}. ${esc(l)}</span></label>`).join("")+`<p class="sub">Tick every wrong line. Wrong ticks cost points.</p><button class="primary" id="sub" style="width:100%">Submit</button>`;
+  h+="</div>";app(h);live();
+  const answer=val=>send({t:"ans",rk:s.rk,val});
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>answer(+b.dataset.o));
+  const sb=$("#sub");if(sb)sb.onclick=()=>{
+    if(r.k==="grid"){const val=r.rows.map(()=>r.cols.map(()=>null));let miss=0;document.querySelectorAll("[data-gi]").forEach(el=>{const v=el.value;if(v==="")miss++;val[+el.dataset.gi][+el.dataset.gj]=v===""?null:+v});
+      if(miss&&!sb.dataset.c){sb.dataset.c="1";$("#gmsg").textContent=miss+" left blank. Tap Submit again to send anyway.";return}answer(val);return}
+    if(r.k==="form"){let miss=0;const val=r.fields.map((f,i)=>{const el=document.querySelector(`[data-fi="${i}"]`);const v=el.value.trim();if(v==="")miss++;return v===""?null:(f.o?+v:v)});
+      if(miss&&!sb.dataset.c){sb.dataset.c="1";$("#gmsg").textContent=miss+" field(s) empty. Tap Submit again to send anyway.";return}answer(val);return}
+    if(r.k==="lines"){answer([...document.querySelectorAll("[data-li]:checked")].map(e=>+e.dataset.li));return}
+    const v=$("#tx").value.trim();if(!v){$("#tx").focus();return}answer(v)};
+  const tx=$("#tx");if(tx){tx.focus();tx.onkeydown=e=>{if(e.key==="Enter")sb.click()}}
+}
+function live(){if(!ST)return;const t=$("#tl");if(t&&deadline){const l=Math.max(0,Math.ceil((deadline-Date.now())/1000));t.textContent=l?fmt(l):"TIME'S UP"}}
+
+function renderReview(){
+  const s=ST,rv=s.review||[];const scored=rv.filter(x=>!x.np);const right=scored.filter(x=>x.ok).length;
+  const list=rvFilter==="wrong"?rv.filter(x=>!x.ok&&!x.np):rv;
+  let h=`<div class="card"><h2>🏁 Your Finale results</h2><div class="sum"><div><b>${s.me.score}</b>points</div><div><b>#${s.me.rank||"–"}</b>of ${s.me.of}</div><div><b>${right}/${scored.length}</b>fully correct</div></div>
+    <p class="sub" style="margin-top:10px">Below are your answers next to the correct answers. You can come back to this page until the host ends the session.</p>
+    <div class="tabs"><button class="${rvFilter==="all"?"primary":"ghost"}" id="fa">All questions</button><button class="${rvFilter==="wrong"?"primary":"ghost"}" id="fw">Only the ones to review (${scored.length-right})</button></div></div>`;
+  let last="";
+  list.forEach(x=>{if(x.g!==last){h+=`<h3>${esc(x.g)}</h3>`;last=x.g}
+    const cls=x.your==null?"na":(x.ok?"":"bad");
+    h+=`<div class="rv ${cls}"><div class="hd"><span>Question ${x.n}</span><span>${x.np?"no points":(x.ok?"✔ ":"✘ ")+x.pts+" pts"}</span></div><div class="qq">${esc(x.q)}</div>`;
+    if(x.rows){h+=`<table class="rt"><tr><th>Item</th><th>Yours</th><th>Correct</th></tr>${x.rows.map(r=>`<tr><td>${esc(r.l)}</td><td class="${r.ok?"v":"x"}">${esc(r.your)}</td><td>${esc(r.correct)}</td></tr>`).join("")}</table>`}
+    else{h+=`<div>Your answer: <b class="yours ${x.ok?"ok":""}">${x.your==null?"No answer":esc(x.your)}</b></div><div>Correct: <b>${esc(x.correct)}</b></div>`}
+    if(x.rows&&x.your==null)h+=`<p class="sub" style="margin-top:6px">You didn't submit this one.</p>`;
+    if(x.why)h+=`<div class="why">${esc(x.why)}</div>`;
+    h+=`</div>`});
+  if(!list.length)h+=`<div class="card center"><h2>Nothing to review 🎉</h2></div>`;
+  app(`<div>${h}</div>`);
+  $("#fa").onclick=()=>{rvFilter="all";viewKey="";render()};$("#fw").onclick=()=>{rvFilter="wrong";viewKey="";render()};
+}
+setInterval(live,250);
+renderJoin();
+</script>
+</body>
+</html>
